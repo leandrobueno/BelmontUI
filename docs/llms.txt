@@ -16,5 +16,5 @@
 
 ## Optional
 
-- [Changelog](https://leandrobueno.github.io/BelmontUI/changelog): versions 0.1.0 to 0.6.1
+- [Changelog](https://leandrobueno.github.io/BelmontUI/changelog): versions 0.1.0 to 0.6.2
 - [Source](https://github.com/leandrobueno/BelmontUI)

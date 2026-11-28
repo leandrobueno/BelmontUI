@@ -83,6 +83,10 @@ public sealed class SettingsMenu
         }
     }
 
+    // When set, the menu is on the list of mods only while this is true (checked whenever the
+    // list is shown). Its rows are built either way, so it can come and go without a rebuild.
+    internal Func<bool> ListedWhen;
+
     // The rows in the order they were added; read by the tab when it builds.
     internal IReadOnlyList<SettingRow> Rows => RowList.AsReadOnly();
 

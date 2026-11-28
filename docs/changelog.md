@@ -9,6 +9,7 @@ Every version from 0.1.0 to 0.2.2 was built on 2026-10-19, 0.3.0 on 2026-10-21; 
 
 | Version | Git commit |
 |---|---|
+| 0.6.2 | not committed yet |
 | 0.6.1 | `6a4e85f` (one commit for 0.5.0 to 0.6.1) |
 | 0.6.0 | `6a4e85f` (one commit for 0.5.0 to 0.6.1) |
 | 0.5.0 | `6a4e85f` (one commit for 0.5.0 to 0.6.1) |
@@ -16,6 +17,13 @@ Every version from 0.1.0 to 0.2.2 was built on 2026-10-19, 0.3.0 on 2026-10-21; 
 | 0.3.0 | `887f461`, `53497ab` (row alignment) |
 | 0.2.2 | `0d1b056` (includes 0.2.0 and 0.2.1) |
 | 0.1.9 | `b917e54` (includes 0.1.0 to 0.1.8) |
+
+## 0.6.2
+
+- **Hide Belmont Minimap's MODS tab** applies at once, in both directions. Before, the option was only read when the game starts, so switching it in the menu did nothing until a restart. Now Minimap's tab goes away (or comes back) within half a second of the change, and the **Belmont Minimap** page joins or leaves the list of mods when you go back to it.
+- How: the Belmont Minimap page is always built at game start and only left off the list while the option is off (internal `SettingsMenu.ListedWhen`); the tab change is allowed while the menu is open when the player is on BelmontUI's own tab. Only a tab BelmontUI hid is shown again.
+- The option's hint and config description no longer say it needs a game start (all eleven languages). The public API is unchanged.
+- Tested in game on 1.1.4 with Belmont Minimap 1.1.4: started with the option on and switched off and on again; started with it off and switched on; Minimap's own tab works after coming back; LB / RB skip the hidden tab; the Belmont Minimap page's rows look right in every case.
 
 ## 0.6.1
 

@@ -222,18 +222,18 @@ internal static class Texts
         ["zh-TW"] = "隱藏 Belmont Minimap 的 MODS 分頁",
     };
 
-    internal static readonly LocalizedText HideMinimapTabHint = new("Its settings move here, under Belmont Minimap; pages other mods add to its tab are hidden too. Applies at the next game start.")
+    internal static readonly LocalizedText HideMinimapTabHint = new("Its settings move here, under Belmont Minimap; pages other mods add to its tab are hidden too.")
     {
-        ["de"] = "Seine Einstellungen stehen dann hier unter Belmont Minimap; Seiten anderer Mods in seinem Tab werden mit ausgeblendet. Gilt ab dem nächsten Spielstart.",
-        ["es"] = "Sus ajustes pasan aquí, a Belmont Minimap; las páginas de otros mods en su pestaña también se ocultan. Se aplica al iniciar el juego de nuevo.",
-        ["fr"] = "Ses options passent ici, sous Belmont Minimap ; les pages d'autres mods dans son onglet sont masquées aussi. S'applique au prochain lancement du jeu.",
-        ["it"] = "Le sue impostazioni passano qui, sotto Belmont Minimap; anche le pagine di altre mod nella sua scheda vengono nascoste. Si applica al prossimo avvio del gioco.",
-        ["ja"] = "その設定はここのBelmont Minimapに移り、他のMODがそのタブに追加したページも隠れます。次回のゲーム起動時に反映されます。",
-        ["ko"] = "해당 설정은 여기의 Belmont Minimap으로 옮겨지고, 다른 모드가 그 메뉴에 추가한 페이지도 숨겨집니다. 다음 게임 시작 시 적용됩니다.",
-        ["pt-BR"] = "As configurações dele passam para cá, em Belmont Minimap; páginas de outros mods naquela aba também são ocultadas. Vale a partir do próximo início do jogo.",
-        ["ru"] = "Его настройки переносятся сюда, в раздел Belmont Minimap; страницы других модов на той вкладке тоже скрываются. Действует со следующего запуска игры.",
-        ["zh-CN"] = "其设置将移到这里的 Belmont Minimap 中,其他模组加入该标签页的页面也会隐藏。下次启动游戏时生效。",
-        ["zh-TW"] = "其設定將移到這裡的 Belmont Minimap 中，其他模組新增到該分頁的頁面也會隱藏。下次啟動遊戲時生效。",
+        ["de"] = "Seine Einstellungen stehen dann hier unter Belmont Minimap; Seiten anderer Mods in seinem Tab werden mit ausgeblendet.",
+        ["es"] = "Sus ajustes pasan aquí, a Belmont Minimap; las páginas de otros mods en su pestaña también se ocultan.",
+        ["fr"] = "Ses options passent ici, sous Belmont Minimap ; les pages d'autres mods dans son onglet sont masquées aussi.",
+        ["it"] = "Le sue impostazioni passano qui, sotto Belmont Minimap; anche le pagine di altre mod nella sua scheda vengono nascoste.",
+        ["ja"] = "その設定はここのBelmont Minimapに移り、他のMODがそのタブに追加したページも隠れます。",
+        ["ko"] = "해당 설정은 여기의 Belmont Minimap으로 옮겨지고, 다른 모드가 그 메뉴에 추가한 페이지도 숨겨집니다.",
+        ["pt-BR"] = "As configurações dele passam para cá, em Belmont Minimap; páginas de outros mods naquela aba também são ocultadas.",
+        ["ru"] = "Его настройки переносятся сюда, в раздел Belmont Minimap; страницы других модов на той вкладке тоже скрываются.",
+        ["zh-CN"] = "其设置将移到这里的 Belmont Minimap 中,其他模组加入该标签页的页面也会隐藏。",
+        ["zh-TW"] = "其設定將移到這裡的 Belmont Minimap 中，其他模組新增到該分頁的頁面也會隱藏。",
     };
 
     internal static readonly LocalizedText Off = new("Off")

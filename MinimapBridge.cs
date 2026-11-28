@@ -9,8 +9,8 @@ using UnityEngine.InputSystem;
 
 namespace BelmontUi;
 
-// Belmont Minimap puts a MODS tab of its own on the pause menu, for its settings. With the
-// library's one option on (HideMinimapTab), that tab is hidden and its settings are shown on this
+// Belmont Minimap puts a MODS tab of its own on the pause menu, for its settings. While the
+// library's one option is on (HideMinimapTab), that tab is hidden and its settings are shown on this
 // library's tab instead, as a "Belmont Minimap" page.
 //
 // The page is that mod's own list of menu rows (its entries, labels, hints, ranges and choices),
@@ -19,8 +19,10 @@ namespace BelmontUi;
 // file. Its tab is not removed, only made inactive the way the game makes a tab unavailable
 // (UITabView.ChangeTabActivity), which the tab bar's own navigation skips, with its button hidden.
 //
-// Decided once per game start: rows built after the menus have been used can come out wrong, and
-// the tab must never be hidden without the page that replaces it.
+// The option applies at once, in both directions. The page is built at game start whether the
+// option is on or not, since rows built after the menus have been used can come out wrong; while
+// the option is off it is only left off the list of mods. The tab is never hidden without the
+// page that replaces it, and only a tab this library hid is shown again.
 internal static class MinimapBridge
 {
     internal const string Guid = "local.belmont.minimap";
@@ -28,8 +30,9 @@ internal static class MinimapBridge
     private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
     private static bool _started;
-    private static bool _hide;
-    private static bool _logged;
+    private static bool _page;          // the page that replaces the tab was built
+    private static bool? _logged;
+    private static readonly HashSet<int> Hidden = new();   // the tabs this library hid, by instance id
 
     private sealed class Row
     {
@@ -55,14 +58,13 @@ internal static class MinimapBridge
             menu.Toggle(BelmontUiPlugin.HideMinimapTab, Texts.HideMinimapTab, Texts.HideMinimapTabHint),
             Texts.OwnSummary);
 
-        if (!BelmontUiPlugin.HideMinimapTab.Value)
-            return;
         try
         {
-            RegisterPage(info.Instance);
-            _hide = true;
+            RegisterPage(info.Instance).ListedWhen = () => BelmontUiPlugin.HideMinimapTab.Value;
+            _page = true;
             var others = OtherProviders();
-            BelmontUiPlugin.Logger.LogInfo("[ui] Belmont Minimap: its MODS tab will be hidden, its settings are on the 'Belmont Minimap' page" +
+            BelmontUiPlugin.Logger.LogInfo("[ui] Belmont Minimap: its settings page is built; while 'Hide Belmont Minimap's MODS tab' is on " +
+                $"(now {(BelmontUiPlugin.HideMinimapTab.Value ? "on" : "off")}) the page is listed and that tab is hidden" +
                 (others.Count > 0 ? $"; hidden with it: the pages of {string.Join(", ", others)}" : ""));
         }
         catch (Exception e)
@@ -71,39 +73,50 @@ internal static class MinimapBridge
         }
     }
 
-    // Every poll of a pause menu bar that has this library's tab.
-    internal static void Apply(ITabHost host)
+    // Every poll of a pause menu bar that has this library's tab. oursFocused: the player is on
+    // this library's tab, which is where the option is switched.
+    internal static void Apply(ITabHost host, bool oursFocused)
     {
-        if (!_hide || !host.IsPauseMenu || !host.Initialized)
+        if (!_page || !host.IsPauseMenu || !host.Initialized)
             return;
+        bool hide = BelmontUiPlugin.HideMinimapTab.Value;
         foreach (var tab in host.Tabs())
         {
             if (tab.gameObject.name != TabName)
                 continue;
+            int id = tab.GetInstanceID();
+            // Shown again only if this library hid it.
+            if (!hide && !Hidden.Contains(id))
+                continue;
             bool changed = false;
-            if (tab.IsActive())
+            if (tab.IsActive() == hide)
             {
-                // Not while the player is in the menu, possibly on that very tab.
-                if (host.MenuShowing)
+                // Not while the player is in the menu on another tab, possibly that very one.
+                if (host.MenuShowing && !oursFocused)
                     return;
-                host.SetTabActive(tab, false);
+                host.SetTabActive(tab, !hide);
                 changed = true;
             }
             var toggle = tab.tabToggle;
-            if (toggle != null && toggle.gameObject.activeSelf)
+            if (toggle != null && toggle.gameObject.activeSelf == hide)
             {
-                toggle.gameObject.SetActive(false);
+                toggle.gameObject.SetActive(!hide);
                 changed = true;
             }
-            if (changed && !_logged)
+            if (hide)
+                Hidden.Add(id);
+            else
+                Hidden.Remove(id);
+            if (changed && _logged != hide)
             {
-                _logged = true;
-                BelmontUiPlugin.Logger.LogInfo($"[ui] Belmont Minimap's MODS tab hidden on '{host.Name}'");
+                _logged = hide;
+                BelmontUiPlugin.Logger.LogInfo($"[ui] Belmont Minimap's MODS tab {(hide ? "hidden" : "shown again")} on '{host.Name}'" +
+                    (host.MenuShowing ? " (menu open)" : ""));
             }
         }
     }
 
-    private static void RegisterPage(object plugin)
+    private static SettingsMenu RegisterPage(object plugin)
     {
         var assembly = plugin.GetType().Assembly;
         var catalog = assembly.GetType("BelmontMinimap.MenuCatalog");
@@ -122,14 +135,13 @@ internal static class MinimapBridge
         {
             var config = (plugin as BepInEx.Unity.IL2CPP.BasePlugin)?.Config
                 ?? throw new InvalidOperationException("no config file");
-            Settings.RegisterFromConfig(Guid, new LocalizedText("Belmont Minimap"), config, null, summary);
-            return;
+            return Settings.RegisterFromConfig(Guid, new LocalizedText("Belmont Minimap"), config, null, summary);
         }
 
         var groups = (catalog?.GetField("Groups", Any)?.GetValue(null) as IEnumerable)?.Cast<object>().Select(Caption).ToArray()
             ?? Array.Empty<LocalizedText>();
         var keys = rows.Where(r => r.Entry.SettingType == typeof(Key)).Select(r => r.Entry).ToArray();
-        Settings.Register(Guid, new LocalizedText("Belmont Minimap"), menu =>
+        return Settings.Register(Guid, new LocalizedText("Belmont Minimap"), menu =>
         {
             int group = -1;
             foreach (var row in rows)

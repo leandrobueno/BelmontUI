@@ -146,6 +146,7 @@ internal sealed class ModsTab
     private bool _imagesDumped;
     private bool _shownLogged;
     private int _fittedCount = -1;
+    private bool _focused;          // this tab is the one the player is on
     private string _textLanguage = GameLanguage.Code;
     private TMP_Text _emptyHeader;
     private readonly List<(TMP_Text Text, SettingRow Row)> _headers = new();
@@ -349,7 +350,7 @@ internal sealed class ModsTab
     // array), in line with the native toggles, rows up to date and settled.
     internal void Tick()
     {
-        MinimapBridge.Apply(_host);
+        MinimapBridge.Apply(_host, _focused);
         EnsureRegistered(first: false);
         if (_builtRevision != Settings.Revision)
             Rebuild();
@@ -2106,6 +2107,7 @@ internal sealed class ModsTab
         {
             LabelText = page.LocalizedTitle, Kind = RowKind.Button, ButtonLabel = Texts.Settings, Sound = ButtonSound.None,
             OnPress = () => _pendingOpen = page,
+            VisibleWhen = page.ListedWhen,
         };
         int before = _rows.Count;
         AddRow(page, row, null);
@@ -3020,6 +3022,7 @@ internal sealed class ModsTab
 
     private void OnUnfocused()
     {
+        _focused = false;
         if (_capture != null)
             EndCapture(null, "the tab lost the focus");
         _captureWaitRelease = false;
@@ -3042,6 +3045,7 @@ internal sealed class ModsTab
 
     private void OnFocused()
     {
+        _focused = true;
         if (_builtRevision != Settings.Revision)
             Rebuild();
         RefreshLanguage();

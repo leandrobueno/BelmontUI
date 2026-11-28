@@ -1,6 +1,6 @@
 # BelmontUI for AI coding agents
 
-BelmontUI is a BepInEx 6 (IL2CPP) library for Castlevania: Belmont's Curse. It adds a **MODS** tab to the game's pause menu and to the title screen's Settings screen. A mod declares its settings once, in `Load()`, and the player gets them in the game's own widgets. This file lets you add that support to a mod without reading BelmontUI's source. Facts are taken from `Settings.cs`, `SettingsMenu.cs`, `SettingRow.cs` and `Plugin.cs` at version 0.6.1. The dll ships `BelmontUI.xml`, so IDE tooltips carry the same descriptions.
+BelmontUI is a BepInEx 6 (IL2CPP) library for Castlevania: Belmont's Curse. It adds a **MODS** tab to the game's pause menu and to the title screen's Settings screen. A mod declares its settings once, in `Load()`, and the player gets them in the game's own widgets. This file lets you add that support to a mod without reading BelmontUI's source. Facts are taken from `Settings.cs`, `SettingsMenu.cs`, `SettingRow.cs` and `Plugin.cs` at version 0.6.2. The dll ships `BelmontUI.xml`, so IDE tooltips carry the same descriptions.
 
 ## Facts
 

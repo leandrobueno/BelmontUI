@@ -22,7 +22,7 @@ public class BelmontUiPlugin : BasePlugin
     public const string Guid = "leandrobueno.belmontui";
 
     /// <summary>The plugin version.</summary>
-    public const string Version = "0.6.1";
+    public const string Version = "0.6.2";
 
     internal static ManualLogSource Logger;
 
@@ -36,7 +36,7 @@ public class BelmontUiPlugin : BasePlugin
         HideMinimapTab = Config.Bind("Belmont Minimap", "HideModsTab", false,
             "Only with the Belmont Minimap mod installed. On: that mod's own MODS tab is hidden, and its settings are " +
             "shown on Belmont UI's MODS tab instead, as a 'Belmont Minimap' page. Pages that other mods put on " +
-            "Belmont Minimap's tab are hidden with it. Read when the game starts.");
+            "Belmont Minimap's tab are hidden with it. Applies at once when changed in the menu.");
         AddComponent<BelmontUiWatcher>();
         Log.LogInfo("Belmont UI loaded");
     }

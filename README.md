@@ -191,6 +191,7 @@ Needs the .NET SDK and the game with BepInEx 6 (IL2CPP, be.788) installed and st
 
 ## Changelog
 
+- **0.6.2**: the option that hides Belmont Minimap's MODS tab applies at once, on and off; before, it needed a game restart.
 - **0.6.1**: binding rows can be given B (Circle): on a row that accepts it, a tap of B is the new button and holding B cancels. Before, B always cancelled, so a row could never be set to it.
 - **0.6.0**: with Belmont Minimap installed, a new option hides that mod's own MODS tab and shows its settings on this tab instead (the tab's **Belmont UI** page; off by default, applies at the next game start). Binding rows also take a `Key` enum entry (one keyboard key, stored when the key is let go), and `BindingOptions.AllowUnbind` lets Delete clear a binding. A description no longer overlaps a long label on a row that was off-screen when its page opened. 0.5 mods keep working unchanged.
 

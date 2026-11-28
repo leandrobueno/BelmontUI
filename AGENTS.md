@@ -156,3 +156,4 @@ AbilityWheel wraps `Lib.Register()` in `try/catch` inside the glue class to log 
 - `*.cs`, `BelmontUI.csproj` and `README.md` are the library. `docs/` is the GitHub Pages site. `AGENTS.md` and `docs/llms.txt` are for agents.
 - Build with `dotnet build -c Release`. The game must be installed and started once under BepInEx so the interop assemblies exist. Pass `-p:GameDir="<game folder>"` outside the default Steam path. The output is copied to the game's plugins folder.
 - Everything in the tab is found by component type at run time and cloned from the game's widgets; the library ships no assets.
+- `.github/workflows/pages.yml` publishes `docs/`. `.github/workflows/nexus.yml` sends a published GitHub release's `BelmontUI-<version>.zip` to Nexus Mods, with the text of the release's `nexus-changelog.txt` as the changelog; nothing is built on GitHub. Its header says what a release needs and how to set it up.

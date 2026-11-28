@@ -1,0 +1,159 @@
+name: Publish to Nexus Mods
+
+# Sends the zip of a GitHub release to the mod's page on Nexus Mods as a new
+# version of the existing file, with its version number and changelog.
+#
+# Runs by itself when a release is published (not for pre-releases), and by
+# hand from the Actions tab for any existing release. A run by hand only
+# checks and reports what it would send unless "Upload to Nexus Mods" is ticked.
+#
+# What a release needs:
+#   BelmontUI-<version>.zip   the file to upload (the tag v0.6.1 gives version 0.6.1)
+#   nexus-changelog.txt       optional: plain text for the Nexus changelog.
+#                             Without it the file is uploaded with no changelog.
+#
+# Set up once:
+#   1. Create an API key at https://www.nexusmods.com/settings/api-keys and save
+#      it as the repository secret NEXUSMODS_API_KEY.
+#   2. Fill in MOD_ID and FILE_ID below. Both are shown with "Advanced" ticked on
+#      the mod page's Files tab, and in the edit menu of Manage Files.
+#
+# The zip is built and tested on a PC, not here: the mod compiles against the
+# game's own assemblies, which GitHub's machines don't have.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (for example v0.6.1)
+        required: true
+        type: string
+      upload:
+        description: Upload to Nexus Mods (off = only check and report)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus
+  cancel-in-progress: false
+
+env:
+  # "Unique Mod ID" from Advanced on the Files tab (page: .../mods/89)
+  MOD_ID: "44817983733849"
+  # The file on the Files tab that gets the new version.
+  FILE_ID: "8194917"
+  # Name and short description shown on the Files tab. Both are sent with every
+  # upload, so keep them as the page should show them.
+  FILE_NAME: "BelmontUI - Mod Settings tab"
+  FILE_DESCRIPTION: ""
+  # main, optional or miscellaneous
+  FILE_CATEGORY: "main"
+  # Move the version this one replaces to the page's archive.
+  ARCHIVE_PREVIOUS: "true"
+
+jobs:
+  publish:
+    name: Upload to Nexus Mods
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
+      UPLOAD: ${{ github.event_name == 'release' || inputs.upload }}
+    steps:
+      - name: Download the release's files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir assets
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir assets
+          ls -l assets
+
+      - name: Check what will be sent
+        id: check
+        env:
+          HAS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY != '' }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          # Something the upload needs: an error when uploading, a warning when only checking.
+          need() { if [[ "$UPLOAD" == "true" ]]; then fail "$1"; else echo "::warning::$1"; fi; }
+
+          version="${TAG#v}"
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || fail "The tag '$TAG' is not a version tag like v1.2.3."
+
+          zip="assets/BelmontUI-$version.zip"
+          [[ -f "$zip" ]] || fail "The release $TAG has no file named BelmontUI-$version.zip."
+
+          [[ -n "$MOD_ID" ]] || need "MOD_ID is empty in .github/workflows/nexus.yml."
+          [[ -n "$FILE_ID" ]] || need "FILE_ID is empty in .github/workflows/nexus.yml."
+          [[ "$HAS_API_KEY" == "true" ]] || need "The repository secret NEXUSMODS_API_KEY is not set."
+
+          changelog=""
+          if [[ -s assets/nexus-changelog.txt ]]; then
+            changelog="$(tr -d '\r' < assets/nexus-changelog.txt)"
+          else
+            echo "::warning::The release $TAG has no nexus-changelog.txt, so no changelog is sent to Nexus Mods."
+          fi
+
+          delimiter="END_$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
+          {
+            echo "version=$version"
+            echo "zip=$zip"
+            echo "changelog<<$delimiter"
+            echo "$changelog"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+          {
+            if [[ "$UPLOAD" == "true" ]]; then
+              echo "## Uploading $TAG to Nexus Mods"
+            else
+              echo "## Check only: nothing is uploaded"
+            fi
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Mod | ${MOD_ID:-not set} |"
+            echo "| File | ${FILE_ID:-not set} |"
+            echo "| Zip | $(basename "$zip"), $(stat -c %s "$zip") bytes |"
+            echo "| SHA-256 | $(sha256sum "$zip" | cut -d' ' -f1) |"
+            echo "| Version | $version |"
+            echo "| Name | $FILE_NAME |"
+            echo "| Description | ${FILE_DESCRIPTION:-none} |"
+            echo "| Category | $FILE_CATEGORY |"
+            echo "| Archive the previous version | $ARCHIVE_PREVIOUS |"
+            echo
+            echo "### Changelog"
+            echo
+            if [[ -n "$changelog" ]]; then
+              echo '```text'
+              echo "$changelog"
+              echo '```'
+            else
+              echo "None."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload to Nexus Mods
+        if: env.UPLOAD == 'true'
+        # v1.0.0-beta.11, pinned to its commit because this step holds the API key.
+        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          mod_id: ${{ env.MOD_ID }}
+          file_id: ${{ env.FILE_ID }}
+          filename: ${{ steps.check.outputs.zip }}
+          version: ${{ steps.check.outputs.version }}
+          display_name: ${{ env.FILE_NAME }}
+          description: ${{ env.FILE_DESCRIPTION }}
+          category: ${{ env.FILE_CATEGORY }}
+          archive_existing_version: ${{ env.ARCHIVE_PREVIOUS }}
+          update_mod_version: true
+          changelog: ${{ steps.check.outputs.changelog }}

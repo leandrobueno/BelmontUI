@@ -9,7 +9,7 @@ Every version from 0.1.0 to 0.2.2 was built on 2026-10-19, 0.3.0 on 2026-10-21; 
 
 | Version | Git commit |
 |---|---|
-| 0.6.2 | not committed yet |
+| 0.6.2 | `aa6ee46` |
 | 0.6.1 | `6a4e85f` (one commit for 0.5.0 to 0.6.1) |
 | 0.6.0 | `6a4e85f` (one commit for 0.5.0 to 0.6.1) |
 | 0.5.0 | `6a4e85f` (one commit for 0.5.0 to 0.6.1) |
